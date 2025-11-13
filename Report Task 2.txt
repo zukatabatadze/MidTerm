@@ -1,0 +1,44 @@
+Task 2A: Generate ECC Keys
+
+Objective:
+Generate an elliptic curve private and public key pair using the prime256v1 curve.
+
+# Generate ECC private key
+openssl ecparam -name prime256v1 -genkey -noout -out ecc_private.pem
+
+# Extract public key from the private key
+openssl ec -in ecc_private.pem -pubout -out ecc_public.pem
+
+Description:
+The first command generated a private key using the NIST P-256 (prime256v1) elliptic curve.
+The second command extracted the corresponding public key from the private key file.
+
+Result Files:
+ecc_private.pem
+ecc_public.pem
+
+Task 2B: Sign and Verify a Message
+
+Objective:
+Sign a text message using the ECC private key and verify the signature using the ECC public key.
+
+
+Command:
+echo "Elliptic Curves are efficient." > ecc.txt
+
+#Generated the digital signature using the private key:
+openssl dgst -sha256 -sign ecc_private.pem -out ecc.sig ecc.txt
+
+#Verified the signature using the public key:
+openssl dgst -sha256 -verify ecc_public.pem -signature ecc.sig ecc.txt
+
+Output:
+Verified OK
+
+Explanation:
+
+The signature process converts the message into a SHA-256 digest and signs it using the ECC private key.
+
+Verification confirms that the message has not been altered and was signed using the corresponding private key.
+
+ECC provides high security with smaller key sizes compared to RSA.

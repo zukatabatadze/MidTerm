@@ -1,0 +1,50 @@
+Task 3A – SHA-256 Hash
+
+Goal: Create a file and generate its SHA-256 hash.
+
+Command:
+echo Never trust, always verify. > data.txt
+
+openssl dgst -sha256 data.txt
+
+Output: SHA2-256(data.txt)= 3304c86d57fb659034aae68fcc2703d4a84bb3e028ef9261926af553b78d2bb3
+
+Explanation:
+The file content was converted into a unique 256-bit hash value.
+If even one letter changes in the file, the SHA-256 result will be completely different.
+This shows how hashing protects data integrity.
+
+
+
+
+Task 3B – HMAC using SHA-256
+
+Goal: Generate an HMAC for the same file using a secret key.
+
+Command: openssl dgst -sha256 -hmac "secretkey123" data.txt
+
+Output: HMAC-SHA2-256(data.txt)= dadb46f1891ba653d84d6f57a9b707de65dd9caee2dfff97e45c660bea9eca16
+
+Explanation:
+HMAC uses both the file data and the secret key "secretkey123".
+It helps to check that the data came from a trusted source and was not changed during transfer.
+
+
+
+
+Task 3C – Integrity Check
+Goal: Check how HMAC changes when the text is slightly modified.
+
+Command: echo Neber trust, always verify. > data_modified.txt
+
+#Generate new HMAC:
+openssl dgst -sha256 -hmac "secretkey123" data_modified.txt
+
+Output: HMAC-SHA2-256(data_modified.txt)= fc01dea264716039b43de4df0a9db2e2af733627cdc787aeb83a6a4054c23e12
+
+Explanation:
+Only one letter was changed (“v” → “b”),
+but the HMAC result is totally different.
+This shows that HMAC is very sensitive to even small changes.
+It is used to verify both data integrity and authenticity —
+if data is modified, the HMAC will not match anymore.

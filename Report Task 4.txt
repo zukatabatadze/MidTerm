@@ -1,0 +1,90 @@
+Task 4A – Simulate DH Key Exchange
+
+Goal: Simulate Diffie-Hellman key exchange between Alice and Bob using OpenSSL and show that both sides create the same shared secret.
+
+Command:
+#Generate DH parameters:
+openssl dhparam -out dhparam.pem 2048
+
+
+#Generate Alice's keys:
+openssl genpkey -paramfile dhparam.pem -out alice_private.pem
+openssl pkey -in alice_private.pem -pubout -out alice_public.pem
+type alice_public.pem
+
+Alice's public key:
+
+-----BEGIN PUBLIC KEY-----
+MIICJDCCARcGCSqGSIb3DQEDATCCAQgCggEBAM9KcEjCUSIivgRkgiREAWSOhGIe
+Lvzdau7KPhhjnt3gKSKqQY5/XTF2zasCEpjOm/wVSIzNclRPgtA54YA3TkPsBn3q
+T0XwjvrBc5H0c1OU/1ueqv31tH5/Ks+TOGMMzwNMMXSV10PiJPKmRZWt+5OE6Zm9
+8vUaRSrRFlMjCZrGSnILDr7nJJ/fMf0BcJQkb5A3V78EKaELhzTaXZZzGkqfi0cY
+BHbf0rT5wLKwX/7PgHR4f+nXT00sJr4fLyBxluv8X6lq7oNJYRu9mb6J8jlRrHor
+J6mviBZD99yWHSilTjzDcfIcfH7D7yy/p/NpQ/TFY11+Iht8WXJ3OKNzuocCAQID
+ggEFAAKCAQAioLaTqZNJQs3jE21V+LAATRITWcO+vO38qPBGshAaJp3PUcDJT1oL
+QSz7RrlsQCykcYUxV/1I8I+z/nFX7R890v+ERjs05Q3+rvrl1hF/feHazkhNGd2n
+3EmvCKcUDeqmQxSM+/Mes2d8Y2J//1abGb3IZ+2pTTAmBPjfZyJ4z/ijHp5j68e3
+EFcrjazESE8YmRnC8fgDjbGm2wWZNDGzlSGPjLhy2zlkFSrt03eBSwNz3VLGIpY8
+ig9zojxahh1f3imqlOSYTygpL/SoYYiZZa3mAzkHkqNIdFGYnn3BcFP5voEJxnEu
+cvmkz+4NrE2Gh3g8CFeRC1eT0mRojfd+
+-----END PUBLIC KEY-----
+
+
+#Generate Bob's keys:
+openssl genpkey -paramfile dhparam.pem -out bob_private.pem
+openssl pkey -in bob_private.pem -pubout -out bob_public.pem
+type bob_public.pem
+
+Bob's public key:
+
+-----BEGIN PUBLIC KEY-----
+MIICJTCCARcGCSqGSIb3DQEDATCCAQgCggEBAM9KcEjCUSIivgRkgiREAWSOhGIe
+Lvzdau7KPhhjnt3gKSKqQY5/XTF2zasCEpjOm/wVSIzNclRPgtA54YA3TkPsBn3q
+T0XwjvrBc5H0c1OU/1ueqv31tH5/Ks+TOGMMzwNMMXSV10PiJPKmRZWt+5OE6Zm9
+8vUaRSrRFlMjCZrGSnILDr7nJJ/fMf0BcJQkb5A3V78EKaELhzTaXZZzGkqfi0cY
+BHbf0rT5wLKwX/7PgHR4f+nXT00sJr4fLyBxluv8X6lq7oNJYRu9mb6J8jlRrHor
+J6mviBZD99yWHSilTjzDcfIcfH7D7yy/p/NpQ/TFY11+Iht8WXJ3OKNzuocCAQID
+ggEGAAKCAQEAkHnjD3+7y2T5ShpMsFgw4HGHmQdfOWEJXxHULfkV2DmdVFMp9KIZ
+/6dT0YRt02VdpzgAeS418Rv3LULPUEFkuYTxF7kAiRJkzS4P89GgAM2lQOvQFton
+2ZqwZHKrOM7ncIIEmLlxzoV+iHexNLo8DiK3/qH31gHE6d6DN/gFr6Qg4Uhdl0QQ
+IlxsnSGGH5++mnQeTX/+tkBT87M+UTGl7BsCbI0HEy77u7SYmMBPpgT74OySAi75
+JnjwjW/tYJdrJ2HqmH2jBkZcFOtEVsnmyk32b1vEsAJS7Hxza6bXjnQascEXJnMg
+4BkQ7vQ71VLcqKhrTQrtyHLO+dWT/rQWbA==
+-----END PUBLIC KEY-----
+
+
+#Derive shared secret on both sides:
+#Alice:
+openssl pkeyutl -derive -inkey alice_private.pem -peerkey bob_public.pem -out alice_secret.bin
+#Bob:
+openssl pkeyutl -derive -inkey bob_private.pem -peerkey alice_public.pem -out bob_secret.bin
+
+
+#Compare shared secrets to verify both secrets are identical:
+openssl dgst -sha256 alice_secret.bin
+openssl dgst -sha256 bob_secret.bin
+
+Output:
+SHA2-256(alice_secret.bin)= 2a492c5c858cfdf7cda576ff5b02e55846e1ffe1bbb84e7a345a3815f90f9830
+SHA2-256(bob_secret.bin)=   2a492c5c858cfdf7cda576ff5b02e55846e1ffe1bbb84e7a345a3815f90f9830
+
+
+Both SHA-256 hashes match, which means Alice and Bob successfully derived the same shared secret key.
+
+
+
+________________________________
+
+Task 4B – Real-Life Application
+
+Diffie-Hellman key exchange is used in real-world systems to securely create a shared secret between two parties over an insecure network.
+
+Some examples are:
+
+TLS handshake (HTTPS) – used between a browser and web server to agree on encryption keys.
+
+Secure messaging apps – like Signal or WhatsApp, to establish end-to-end encryption keys.
+
+It’s important because the shared key is never sent directly.
+Even if an attacker listens to the communication, they can’t calculate the shared secret without the private keys.
+This provides confidentiality and forward secrecy for secure communications.

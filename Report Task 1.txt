@@ -1,0 +1,27 @@
+Task 1A – Encrypt a file using AES-128-CBC
+
+I created a text file named secret.txt with the following content:
+This file contains top secret information.
+
+
+I used OpenSSL in Windows PowerShell to encrypt it using AES-128-CBC with the passphrase MyPass123 and PBKDF2 key derivation.
+Command:
+openssl enc -aes-128-cbc -salt -pbkdf2 -in secret.txt -out secret.enc -pass pass:MyPass123
+
+Result:
+A new encrypted file named secret.enc was generated successfully.
+
+Task 1B – Decrypt the file
+
+Decript the file secret.enc and confirm it matches the original plaintext
+
+Command:
+openssl enc -d -aes-128-cbc -salt -pbkdf2 -in secret.enc -out secret_decrypted.txt -pass pass:MyPass123
+
+To check if the decrypted file matches the original:
+ Compare-Object (Get-Content secret.txt) (Get-Content secret_decrypted.txt)
+
+There is no output, that means that it matches.
+
+Conclusion:
+AES-128-CBC encryption and decryption using OpenSSL on Windows was successfully performed. The decrypted file perfectly matched the original, verifying the correctness of the encryption process.
